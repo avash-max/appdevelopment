@@ -21,15 +21,18 @@ class _SplashPageState extends State<SplashPage> {
     _navigationTimer = Timer(const Duration(seconds: 3), _openOnboarding);
   }
 
-  void _openOnboarding() {
-    _navigationTimer?.cancel();
-    if (!mounted) return;
+ void _openOnboarding() {
+  _navigationTimer?.cancel();
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const OnboardingPage()),
-    );
-  }
+  if (!mounted) return;
+
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const OnboardingPage(),
+    ),
+  );
+}
 
   @override
   void dispose() {
