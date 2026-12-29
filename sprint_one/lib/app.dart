@@ -16,7 +16,7 @@ class UnscrollApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF7F8F2),
         colorScheme: ColorScheme.fromSeed(seedColor: green, primary: green),
         useMaterial3: true,
-        fontFamily: 'Georgia',
+        fontFamily: 'poppins',
       ),
       home: const SplashPage(),
     );
