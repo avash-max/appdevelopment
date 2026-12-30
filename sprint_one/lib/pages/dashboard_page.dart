@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 
@@ -760,6 +762,7 @@ class InsightsPage extends StatelessWidget {
 
 // Focus page.
 
+
 class FocusPage extends StatefulWidget {
   const FocusPage({super.key});
 
@@ -769,7 +772,87 @@ class FocusPage extends StatefulWidget {
 
 class _FocusPageState extends State<FocusPage> {
   int selectedDuration = 10;
-  bool isStarted = false;
+  int remainingSeconds = 10 * 60;
+
+  bool isRunning = false;
+  Timer? _timer;
+
+  String get formattedTime {
+    final minutes = remainingSeconds ~/ 60;
+    final seconds = remainingSeconds % 60;
+
+    return '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')}';
+  }
+
+  double get progress {
+    final totalSeconds = selectedDuration * 60;
+    return 1 - (remainingSeconds / totalSeconds);
+  }
+
+  void startTimer() {
+    if (remainingSeconds == 0) {
+      resetTimer();
+    }
+
+    setState(() {
+      isRunning = true;
+    });
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (remainingSeconds <= 1) {
+        timer.cancel();
+
+        setState(() {
+          remainingSeconds = 0;
+          isRunning = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Amazing! You completed your focus session 🌿'),
+          ),
+        );
+      } else {
+        setState(() {
+          remainingSeconds--;
+        });
+      }
+    });
+  }
+
+  void pauseTimer() {
+    _timer?.cancel();
+
+    setState(() {
+      isRunning = false;
+    });
+  }
+
+  void resetTimer() {
+    _timer?.cancel();
+
+    setState(() {
+      isRunning = false;
+      remainingSeconds = selectedDuration * 60;
+    });
+  }
+
+  void changeDuration(int minutes) {
+    _timer?.cancel();
+
+    setState(() {
+      selectedDuration = minutes;
+      remainingSeconds = minutes * 60;
+      isRunning = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -779,7 +862,6 @@ class _FocusPageState extends State<FocusPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             const Text(
               'Mindful Focus 🌿',
               style: TextStyle(
@@ -798,7 +880,7 @@ class _FocusPageState extends State<FocusPage> {
 
             const SizedBox(height: 30),
 
-            // Main focus card.
+            // Focus timer card
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(25),
@@ -808,7 +890,6 @@ class _FocusPageState extends State<FocusPage> {
               ),
               child: Column(
                 children: [
-
                   const Icon(
                     Icons.self_improvement,
                     size: 55,
@@ -826,28 +907,51 @@ class _FocusPageState extends State<FocusPage> {
                     ),
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 20),
 
-                  Text(
-                    '$selectedDuration:00',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 40,
-                      fontWeight: FontWeight.bold,
+                  SizedBox(
+                    height: 155,
+                    width: 155,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox.expand(
+                          child: CircularProgressIndicator(
+                            value: progress,
+                            strokeWidth: 8,
+                            backgroundColor: Colors.white24,
+                            valueColor:
+                                const AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        ),
+
+                        Text(
+                          formattedTime,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 35,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 20),
 
                   Text(
-                    isStarted
-                        ? 'Your focus session is ready!'
-                        : 'A little time for yourself.',
+                    remainingSeconds == 0
+                        ? 'Session completed! Great job!'
+                        : isRunning
+                            ? 'Stay present. Keep breathing.'
+                            : 'A little time for yourself.',
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white70,
                     ),
                   ),
-
                 ],
               ),
             ),
@@ -873,12 +977,9 @@ class _FocusPageState extends State<FocusPage> {
                       label: Text('$minutes min'),
                       selected: selectedDuration == minutes,
                       selectedColor: const Color(0xFFDCEDE2),
-                      onSelected: (selected) {
-                        setState(() {
-                          selectedDuration = minutes;
-                          isStarted = false;
-                        });
-                      },
+                      onSelected: isRunning
+                          ? null
+                          : (_) => changeDuration(minutes),
                     ),
                   ),
                 );
@@ -887,29 +988,44 @@ class _FocusPageState extends State<FocusPage> {
 
             const SizedBox(height: 25),
 
+            // Start / Pause button
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  setState(() {
-                    isStarted = !isStarted;
-                  });
-                },
+              child: ElevatedButton.icon(
+                onPressed: isRunning ? pauseTimer : startTimer,
+                icon: Icon(
+                  isRunning ? Icons.pause : Icons.play_arrow,
+                ),
+                label: Text(
+                  isRunning ? 'Pause Session' : 'Start Focus Session',
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryGreen,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.all(16),
                 ),
-                child: Text(
-                  isStarted
-                      ? 'End Focus Session'
-                      : 'Start Focus Session',
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Reset button
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: resetTimer,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reset Timer'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: primaryGreen,
+                  padding: const EdgeInsets.all(15),
                 ),
               ),
             ),
 
             const SizedBox(height: 25),
 
+            // Daily reminder
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -931,21 +1047,17 @@ class _FocusPageState extends State<FocusPage> {
                   Text(
                     "You don't have to be online all the time. "
                     "Take a breath and enjoy the present moment.",
-                    style: TextStyle(
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(color: Colors.grey),
                   ),
                 ],
               ),
             ),
-
           ],
         ),
       ),
     );
   }
 }
-
 
 // Profile page.
 
