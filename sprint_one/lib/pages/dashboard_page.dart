@@ -1,8 +1,9 @@
 
 import 'package:flutter/material.dart';
 
-const Color primaryGreen = Color(0x176B40);
-const Color backgroundColor = Color(0xF7F8F2);
+
+const Color primaryGreen = Color(0xFF176B40);
+const Color backgroundColor = Color(0xFFF7F8F2);
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -260,25 +261,95 @@ class _DashboardPageState extends State<DashboardPage> {
             const SizedBox(height: 28),
 
             // App usage heading.
-            const Text(
-              'App usage',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    const Text(
+      'App usage',
+      style: TextStyle(
+        fontSize: 19,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    TextButton(
+      onPressed: () {},
+      child: const Text(
+        'See all',
+        style: TextStyle(
+          color: primaryGreen,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+  ],
+),
 
             const SizedBox(height: 15),
 
             // Display app data using ListView.builder.
-            ...apps.map((app) {
-              return _appUsageCard(
-                app['name'],
-                app['time'],
-                app['progress'],
-                app['icon'],
-              );
-            }),
+            
+...apps.map((app) {
+  return _appUsageCard(
+    app['name'],
+    app['time'],
+    app['progress'],
+    app['icon'],
+  );
+}),
+
+// ADD THIS NEW SECTION BELOW
+const SizedBox(height: 20),
+
+Container(
+  width: double.infinity,
+  padding: const EdgeInsets.all(20),
+  decoration: BoxDecoration(
+    color: const Color(0xFFDCEDE2),
+    borderRadius: BorderRadius.circular(20),
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Icon(
+        Icons.spa_outlined,
+        color: primaryGreen,
+        size: 32,
+      ),
+      const SizedBox(height: 12),
+      const Text(
+        'Time for a mindful break?',
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: primaryGreen,
+        ),
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'Take a moment away from your screen '
+        'and reconnect with yourself.',
+        style: TextStyle(
+          color: Color(0xFF52745E),
+          fontSize: 13,
+        ),
+      ),
+      const SizedBox(height: 16),
+      ElevatedButton(
+        onPressed: () {
+          setState(() {
+            selectedIndex = 2;
+          });
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryGreen,
+          foregroundColor: Colors.white,
+        ),
+        child: const Text('Start Focus Mode'),
+      ),
+    ],
+  ),
+),
+
           ],
         ),
       ),
@@ -385,46 +456,680 @@ class _DashboardPageState extends State<DashboardPage> {
 }
 
 // Insights page.
+
+
 class InsightsPage extends StatelessWidget {
   const InsightsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const SimplePage(
-      icon: Icons.bar_chart,
-      title: 'Your Insights',
-      description: 'Track your daily and weekly screen-time habits.',
+    final weeklyData = [
+      {'day': 'Mon', 'hours': 2.0},
+      {'day': 'Tue', 'hours': 3.0},
+      {'day': 'Wed', 'hours': 2.4},
+      {'day': 'Thu', 'hours': 3.5},
+      {'day': 'Fri', 'hours': 2.7},
+      {'day': 'Sat', 'hours': 4.0},
+      {'day': 'Sun', 'hours': 1.8},
+    ];
+
+    final appUsage = [
+      {'name': 'Instagram', 'time': '4h 20m', 'progress': 0.85},
+      {'name': 'YouTube', 'time': '3h 15m', 'progress': 0.65},
+      {'name': 'TikTok', 'time': '2h 40m', 'progress': 0.50},
+    ];
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Your Insights 📊',
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+                color: primaryGreen,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Understand your digital habits.',
+              style: TextStyle(color: Colors.grey),
+            ),
+            const SizedBox(height: 25),
+
+            // Weekly screen time.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: primaryGreen,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Total screen time this week',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    '18h 35m',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    '↓ 12% less than last week',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 28),
+
+            const Text(
+              'Daily screen time',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 15),
+
+            // Weekly chart.
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: SizedBox(
+                height: 180,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: weeklyData.map((data) {
+                    final double hours = data['hours'] as double;
+
+                    return Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            '${hours.toStringAsFixed(1)}h',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            height: hours * 25,
+                            width: 18,
+                            decoration: BoxDecoration(
+                              color: primaryGreen,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            data['day'] as String,
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 28),
+
+            const Text(
+              'Weekly summary',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 15),
+
+            Row(
+              children: [
+                Expanded(
+                  child: _insightCard(
+                    Icons.access_time,
+                    '2h 39m',
+                    'Daily average',
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _insightCard(
+                    Icons.phone_android,
+                    '48',
+                    'Phone pickups',
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 28),
+
+            const Text(
+              'Most-used applications',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 15),
+
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                children: appUsage.map((app) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              app['name'] as String,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              app['time'] as String,
+                              style: const TextStyle(
+                                color: primaryGreen,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        LinearProgressIndicator(
+                          value: app['progress'] as double,
+                          minHeight: 8,
+                          backgroundColor:
+                              const Color(0xFFE8EEE9),
+                          valueColor:
+                              const AlwaysStoppedAnimation<Color>(
+                            primaryGreen,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Healthy habit tip.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDCEDE2),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.lightbulb_outline,
+                    color: primaryGreen,
+                    size: 30,
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Small improvements every day create '
+                      'healthier digital habits. Keep going!',
+                      style: TextStyle(
+                        color: primaryGreen,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _insightCard(
+    IconData icon,
+    String value,
+    String label,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: primaryGreen, size: 25),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.grey,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
+
 // Focus page.
-class FocusPage extends StatelessWidget {
+
+class FocusPage extends StatefulWidget {
   const FocusPage({super.key});
 
   @override
+  State<FocusPage> createState() => _FocusPageState();
+}
+
+class _FocusPageState extends State<FocusPage> {
+  int selectedDuration = 10;
+  bool isStarted = false;
+
+  @override
   Widget build(BuildContext context) {
-    return const SimplePage(
-      icon: Icons.self_improvement,
-      title: 'Mindful Focus',
-      description: 'Take a break and spend time on what matters.',
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            const Text(
+              'Mindful Focus 🌿',
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+                color: primaryGreen,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            const Text(
+              'Take a break and reconnect with yourself.',
+              style: TextStyle(color: Colors.grey),
+            ),
+
+            const SizedBox(height: 30),
+
+            // Main focus card.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(25),
+              decoration: BoxDecoration(
+                color: primaryGreen,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                children: [
+
+                  const Icon(
+                    Icons.self_improvement,
+                    size: 55,
+                    color: Colors.white,
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  const Text(
+                    'Mindful Moment',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Text(
+                    '$selectedDuration:00',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 40,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Text(
+                    isStarted
+                        ? 'Your focus session is ready!'
+                        : 'A little time for yourself.',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                    ),
+                  ),
+
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            const Text(
+              'Choose your focus duration',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            Row(
+              children: [5, 10, 15].map((minutes) {
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text('$minutes min'),
+                      selected: selectedDuration == minutes,
+                      selectedColor: const Color(0xFFDCEDE2),
+                      onSelected: (selected) {
+                        setState(() {
+                          selectedDuration = minutes;
+                          isStarted = false;
+                        });
+                      },
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+
+            const SizedBox(height: 25),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    isStarted = !isStarted;
+                  });
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryGreen,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.all(16),
+                ),
+                child: Text(
+                  isStarted
+                      ? 'End Focus Session'
+                      : 'Start Focus Session',
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Today's reminder 🌱",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    "You don't have to be online all the time. "
+                    "Take a breath and enjoy the present moment.",
+                    style: TextStyle(
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          ],
+        ),
+      ),
     );
   }
 }
 
+
 // Profile page.
+
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const SimplePage(
-      icon: Icons.person,
-      title: 'Your Profile',
-      description: 'Manage your account and application settings.',
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            const Text(
+              'My Profile',
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+                color: primaryGreen,
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // Profile information.
+            Center(
+              child: Column(
+                children: [
+                  const CircleAvatar(
+                    radius: 45,
+                    backgroundColor: Color(0xFFDCEDE2),
+                    child: Icon(
+                      Icons.person,
+                      size: 50,
+                      color: primaryGreen,
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  const Text(
+                    'UNSCROLL User',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 5),
+
+                  const Text(
+                    'user@example.com',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDCEDE2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Mindful User 🌱',
+                      style: TextStyle(
+                        color: primaryGreen,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 35),
+
+            const Text(
+              'Account Settings',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            _profileOption(
+              Icons.person_outline,
+              'Personal Information',
+            ),
+
+            _profileOption(
+              Icons.notifications_none,
+              'Notifications',
+            ),
+
+            _profileOption(
+              Icons.track_changes,
+              'Screen Time Goals',
+            ),
+
+            _profileOption(
+              Icons.security,
+              'Privacy & Security',
+            ),
+
+            const SizedBox(height: 25),
+
+            const Text(
+              'More',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            _profileOption(
+              Icons.info_outline,
+              'About UNSCROLL',
+            ),
+
+            _profileOption(
+              Icons.help_outline,
+              'Help & Support',
+            ),
+
+            const SizedBox(height: 25),
+
+            Center(
+              child: Text(
+                'UNSCROLL Version 1.0.0',
+                style: TextStyle(
+                  color: Colors.grey.shade500,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Reusable profile setting card.
+  Widget _profileOption(IconData icon, String title) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: ListTile(
+        leading: Icon(
+          icon,
+          color: primaryGreen,
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 14,
+          ),
+        ),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 16,
+          color: Colors.grey,
+        ),
+        onTap: () {
+          // Settings functionality will be added later.
+        },
+      ),
     );
   }
 }
+
 
 // Reusable page for the three secondary destinations.
 class SimplePage extends StatelessWidget {
